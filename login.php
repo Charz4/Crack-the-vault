@@ -1,0 +1,89 @@
+<?php
+require'C:\xampp\htdocs\ctv\includes\db.php';
+$unameOpass=FALSE;
+if($_SERVER['REQUEST_METHOD']=='POST'){
+
+$username=$_POST['username'];
+$password=$_POST['password'];
+
+$query="SELECT * FROM users WHERE LOWER(username)=LOWER(:username)";
+
+$stmt=$unganisha->prepare($query);
+$stmt->execute([':username'=>$username]);
+
+$user_db = $stmt->fetch(PDO::FETCH_ASSOC);   // access rows in db ctv
+
+if($user_db && password_verify($password,$user_db['password_hash'])){
+  header('location:game.php');
+  exit();
+}
+else{
+  $unameOpass=TRUE;
+ 
+}
+}
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in · Crack the Vault</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- PHP: if the user is already logged in, redirect to game.php (FR9) -->
+  <header class="topbar">
+    <a href="login.html" class="brand"><span class="brand-icon"></span>CRACK THE VAULT</a>
+    <nav class="nav">
+      <a href="login.html" class="active">Log in</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="card auth-card">
+      <div class="auth-mark" aria-hidden="true"></div>
+      <h1>Welcome back</h1>
+      <p class="subtitle">Log in to continue where you left off.</p>
+
+      <!-- PHP: success flash message, shown only when one is set.
+           After registration: "Account created. You can log in now." (FR4)
+           After logout: "You have logged out. Your progress is saved." (FR10) -->
+      <div class="alert alert-success">Account created. You can log in now.</div>
+
+      <!-- PHP: shown only when login fails (FR5) -->
+      <?php if($unameOpass){?><div class="alert alert-error">Wrong username or password.</div><?php }?>
+
+      <form action="" method="post">
+        <div class="field">
+          <label for="username">Username</label>
+          <!-- PHP: value comes from the remember_username cookie or the last attempt, escaped (FR7, SR2) -->
+          <input type="text" id="username" name="username" value="" required autocomplete="username">
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
+
+        <div class="checkbox">
+          <!-- PHP: add the checked attribute when the cookie exists (FR7) -->
+          <input type="checkbox" id="remember" name="remember" value="1">
+          <label for="remember">Remember my username on this computer</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+
+      <p class="auth-footer">New here? <a href="register.php">Create an account</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">Crack the Vault · CSU/ITU07315 · Assignment I</footer>
+
+</body>
+</html>
