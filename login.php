@@ -1,5 +1,6 @@
 <?php
 require'C:\xampp\htdocs\ctv\includes\db.php';
+session_start();
 $unameOpass=FALSE;
 if($_SERVER['REQUEST_METHOD']=='POST'){
 
@@ -14,6 +15,8 @@ $stmt->execute([':username'=>$username]);
 $user_db = $stmt->fetch(PDO::FETCH_ASSOC);   // access rows in db ctv
 
 if($user_db && password_verify($password,$user_db['password_hash'])){
+  session_regenerate_id(true);
+  $_SESSION['username'] = $username;
   header('location:game.php');
   exit();
 }
