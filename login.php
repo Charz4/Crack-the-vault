@@ -9,14 +9,15 @@ $password=$_POST['password'];
 
 $query="SELECT * FROM users WHERE LOWER(username)=LOWER(:username)";
 
-$stmt=$unganisha->prepare($query);
-$stmt->execute([':username'=>$username]);
+$dba=$unganisha->prepare($query);
+$dba->execute([':username'=>$username]);
 
-$user_db = $stmt->fetch(PDO::FETCH_ASSOC);   // access rows in db ctv
+$user_db = $dba->fetch();   // access rows in db ctv
 
 if($user_db && password_verify($password,$user_db['password_hash'])){
   session_regenerate_id(true);
   $_SESSION['username'] = $username;
+  $_SESSION['user_id']=$user_db['id'];
   header('location:game.php');
   exit();
 }
