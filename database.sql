@@ -15,8 +15,8 @@ CREATE TABLE users
 CREATE TABLE game_progress
 (
     user_id integer,
-    level integer,
-    score integer,
+    level integer DEFAULT 1,
+    score integer DEFAULT 0,
     vaults_opened integer DEFAULT 0,
     secret_number integer,
     attempts_used integer,
@@ -29,4 +29,20 @@ CREATE TABLE game_progress
         ON DELETE NO ACTION,
     CONSTRAINT game_progress_level_check CHECK (level > 0),
     CONSTRAINT game_progress_score_check CHECK (score >= 0)
-)
+);
+
+
+CREATE OR REPLACE FUNCTION create_child_row()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO game_progress (user_id)
+    VALUES (NEW.id);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER after_parent_insert
+AFTER INSERT ON users
+FOR EACH ROW
+EXECUTE FUNCTION create_child_row();
+
