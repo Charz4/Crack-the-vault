@@ -1,6 +1,7 @@
 <?php
 session_start();
 require 'C:\xampp\htdocs\ctv\includes\db.php';
+
 //require 'C:\xampp\htdocs\ctv\login.php';
 $username=$_SESSION['username'];
 $userid=$_SESSION['user_id'];
@@ -16,17 +17,47 @@ $guess = $_SESSION['guess'];
 
 
 if(!$userid){
-header('location:login.php');  
+header('location:login.php');         //if user doesnt have a userid then sends him back to loginpage
 }
 
 $query='SELECT level,score,attempts_used,vaults_opened FROM game_progress WHERE user_id=:userid';
 $dba=$unganisha->prepare($query);
 
-$dba->execute([
-  ':userid'=>$userid
-]);
+$dba->execute([':userid'=>$userid]);
 
-$rows=$dba->fetch();
+$rows=$dba->fetch();  //fetches db rows
+
+
+$levels=[
+  1=>[10,4],
+  2=>[50,6],
+  3=>[100,7]
+];
+$level=$rows['level'];    
+if ($rows['secret_number'] == NULL) {  
+    $secretNum = random_int(1, $levels[$level][0]);
+    $query = "UPDATE game_progress SET secret_number = :secret WHERE user_id = :userid";
+    $stmt = $unganisha->prepare($query);
+    $stmt->execute([':secret' => $secretNum, ':userid' => $userid]);
+} else {
+    $secretNum = $rows['secret_number'];
+}
+$attempts=$levels[$level][1];
+
+if($cguess==$secretNum){
+  $level++;
+  $updateLvlDb= "UPDATE game_progress SET level = :level WHERE user_id = :userid";
+  $dba2=$unganisha->prepare($updateLvlDb);
+  $dba2->execute([':level'=>$level,':user_id'=>$userid]);
+  header('location:vault-opened.php');
+  
+}
+elseif($cguess<$secretNum){
+  $high=FALSE;
+}
+elseif($cguess>$secretNum){
+  $high=TRUE;
+}
 
 
 ?>
@@ -74,7 +105,7 @@ $rows=$dba->fetch();
       <section class="card vault">
         <h2>Vault #<?php echo $rows['level']; ?></h2>
         <!-- PHP: range from the level settings -->
-        <p class="range">The code is a whole number from <strong>1</strong> to <strong>100</strong></p>
+        <p class="range">The code is a whole number from <strong>1</strong> to <strong><?php echo $levels[$level][0];?></strong></p>
 
         <div class="dial">?</div>
 
@@ -99,7 +130,8 @@ $rows=$dba->fetch();
         <!-- PHP: feedback from the last guess (FR14).
              Class "high" or "low" after a wrong guess.
              No modifier class for a rejected guess, e.g. "Enter a whole number from 1 to 100." -->
-        <p class="feedback high"> <?php echo $cguess; ?> is too high. Try a smaller number.</p>
+        <?php if($high){?><p class="feedback high"> <?php echo $cguess; ?> is too high. Try a smaller number.</p>
+        <?php }else{?> <p class="feedback low"> <?php echo $cguess; ?> is too low. Try a smaller number.</p><?php } ?>
       </section>
 
       <aside class="card side">
