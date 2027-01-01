@@ -74,11 +74,11 @@ elseif($cguess>$secretNum){
   <!-- PHP: protected page. Without $_SESSION['user_id'], redirect to login.php (FR8).
        If status is "won" show vault-opened; if "lost" show vault-locked (FR16). -->
   <header class="topbar">
-    <a href="game.html" class="brand"><span class="brand-icon"></span>CRACK THE VAULT</a>
+    <a href="game.php" class="brand"><span class="brand-icon"></span>CRACK THE VAULT</a>
     <nav class="nav">
-      <a href="game.html" class="active">Play</a>
-      <a href="leaderboard.html">Leaderboard</a>
-      <span class="user">Signed in as <strong><?php echo $username; ?>!</strong></span>
+      <a href="game.php" class="active">Play</a>
+      <a href="leaderboard.php">Leaderboard</a>
+      <span class="user">Signed in as <strong><?php echo $username ?>!</strong></span>
       <a href="logout.php" class="btn btn-ghost btn-small">Log out</a>
     </nav>
   </header>
@@ -89,14 +89,14 @@ elseif($cguess>$secretNum){
       <h1>Welcome back, <?php echo $username;?></h1>
       <!-- PHP: last_played formatted as "28 Nov 2026, 19:42".
            Before the first guess: "This is your first vault. Good luck." (FR12) -->
-      <p>Last played 28 Nov 2026, 19:42. Your progress has been restored.</p>
+      <p>Last played <?php echo $rows['last_played']; ?>. Your progress has been restored.</p>
     </section>
 
     <!-- PHP: values from the game_progress table (FR11) -->
     <section class="stats">
       <div class="stat"><div class="label">Level</div><div class="value"><?php echo $rows['level'];?></div></div>
       <div class="stat"><div class="label">Score</div><div class="value"><?php echo $rows['score'];?></div></div>
-      <div class="stat"><div class="label">Attempts left</div><div class="value">4<small> / 7</small></div></div>
+      <div class="stat"><div class="label">Attempts left</div><div class="value"><?php echo $left;?><small> / <?php echo $allowed;?></small></div></div>
       <div class="stat"><div class="label">Vaults opened</div><div class="value"><?php echo $rows['vaults_opened'];?></div></div>
     </section>
 
@@ -105,20 +105,22 @@ elseif($cguess>$secretNum){
       <section class="card vault">
         <h2>Vault #<?php echo $rows['level']; ?></h2>
         <!-- PHP: range from the level settings -->
-        <p class="range">The code is a whole number from <strong>1</strong> to <strong><?php echo $levels[$level][0];?></strong></p>
+        <p class="range">The code is a whole number from <strong>1</strong> to <strong><?php echo $max;?></strong></p>
 
         <div class="dial">?</div>
 
         <!-- PHP: one pip per allowed attempt; used ones get class "used" (FR13) -->
-        <p class="attempts-label">4 of 7 attempts left</p>
+        <p class="attempts-label"><?php echo $left." of ". $allowed ;?> attempts left</p>
         <div class="attempts" aria-hidden="true">
-          <span class="pip used"></span>
-          <span class="pip used"></span>
-          <span class="pip used"></span>
-          <span class="pip"></span>
-          <span class="pip"></span>
-          <span class="pip"></span>
-          <span class="pip"></span>
+            <?php
+              for ($i = 1; $i <= $allowed; $i++) {
+                if ($i <= $used) {
+              echo '<span class="pip used"></span>';
+                 } else {
+              echo '<span class="pip"></span>';
+                }
+              }
+                    ?>
         </div>
 
         <!-- PHP: POST, then redirect back to game.php (FR15). Set max to the level's upper limit. -->
@@ -130,8 +132,10 @@ elseif($cguess>$secretNum){
         <!-- PHP: feedback from the last guess (FR14).
              Class "high" or "low" after a wrong guess.
              No modifier class for a rejected guess, e.g. "Enter a whole number from 1 to 100." -->
-        <?php if($high){?><p class="feedback high"> <?php echo $cguess; ?> is too high. Try a smaller number.</p>
-        <?php }else{?> <p class="feedback low"> <?php echo $cguess; ?> is too low. Try a smaller number.</p><?php } ?>
+        <?php if($last>$secret){?>
+          <p class="feedback high"> <?php echo $last; ?> is too high. Try a smaller number.</p>
+        <?php }else{$last<$secret?> <p class="feedback low"> <?php echo $last; ?> is too low. Try a smaller number.</p><?php }?>
+        
       </section>
 
       <aside class="card side">
@@ -139,14 +143,22 @@ elseif($cguess>$secretNum){
           <h3>Your guesses</h3>
           <!-- PHP: foreach over the decoded guess_history.
                With no guesses yet, show instead: <p class="empty">No guesses yet.</p> -->
+
+          
           <ul class="history"> 
+             <?php if(!$history){?>
+                <p class="empty">No guesses yet.</p>
              
-              <?php foreach($guess as $trial) {?>
-                <li>
-                  <?php echo $trial ?> <span class="tag tag-low">too low</span></li>
-                  <!-- <li>75 <span class="tag tag-high">too high</span></li>
-                  <li>62 <span class="tag tag-high">too high</span></li> -->
-                    <?php }?>
+            <?php }foreach ($history as $trial){
+                if ($trial > $secret) {
+                    $tag = 'high';
+                } else {
+                    $tag = 'low';
+                } ?>
+                <li><?php echo $trial ?> <span class="tag tag-<?= $tag ?>">too <?php echo $tag ?></span></li>
+              <?php } ?>
+</ul>
+                          
             
           </ul>
           
