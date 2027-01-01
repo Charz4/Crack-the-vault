@@ -41,10 +41,10 @@ else{
 
   <!-- PHP: if the user is already logged in, redirect to game.php (FR9) -->
   <header class="topbar">
-    <a href="login.html" class="brand"><span class="brand-icon"></span>CRACK THE VAULT</a>
+    <a href="login.php" class="brand"><span class="brand-icon"></span>CRACK THE VAULT</a>
     <nav class="nav">
-      <a href="login.html" class="active">Log in</a>
-      <a href="register.html">Register</a>
+      <a href="login.php" class="active">Log in</a>
+      <a href="register.php">Register</a>
     </nav>
   </header>
 
